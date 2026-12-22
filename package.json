@@ -1,7 +1,7 @@
 {
   "name": "pi-config",
   "version": "1.0.0",
-  "description": "Personal pi skills and extensions",
+  "description": "Personal pi extensions",
   "keywords": [
     "pi-package"
   ],
@@ -22,15 +22,6 @@
   "pi": {
     "extensions": [
       "./extensions"
-    ],
-    "skills": [
-      "./skills"
-    ],
-    "prompts": [
-      "./prompts"
-    ],
-    "themes": [
-      "./themes"
     ]
   }
 }

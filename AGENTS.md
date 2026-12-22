@@ -5,9 +5,8 @@ Make changes here, not in pi's installed checkout.
 
 ## Working here
 
-- Keep skills, extensions, prompts, and package metadata consistent with pi's
-  current documentation and local declarations.
-- Use relative links for files packaged with a skill.
+- Keep extensions and package metadata consistent with pi's current
+  documentation and local declarations.
 - Run `npm test` after changes. Run any narrower relevant test while iterating.
 - Do not edit generated dependencies under `node_modules/`.
 
@@ -23,7 +22,7 @@ That command updates every unpinned installed pi package. When only this package
 should change, fast-forward its installed checkout instead:
 
 ```bash
-git -C ~/.pi/agent/git/github.com/joshuabrunner/pi-config pull --ff-only origin main
+git -C ~/.pi/agent/git/github.com/joshuajbrunner/pi-config pull --ff-only origin main
 ```
 
 Run `npm install` in the installed checkout only when package dependencies or the
