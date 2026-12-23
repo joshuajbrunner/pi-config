@@ -40,9 +40,15 @@ Claude Code 2.1.280 also supports optional billing-header fields that this exten
 
 A request captured with a local mock endpoint confirms the existing suffix algorithm. For `What day is it?`, version `2.1.356` produces suffix `070`. For `Hello`, it produces `66d`. The print-mode capture used entrypoint `sdk-cli`; the extension continues to use `cli` for normal interactive turns.
 
-The inspected executable is `/home/linuxbrew/.linuxbrew/Caskroom/claude-code@latest/2.1.356/claude`. It retains constants for the previously audited optional fields and adds constants for `cc_exact_input`, `cc_scheduled_run`, `cc_expect_cached`, and `cc_sidecar`.
+The inspected executable is `/home/linuxbrew/.linuxbrew/Caskroom/claude-code@latest/2.1.356/claude`. It retains constants for the previously audited optional fields and adds constants for `cc_exact_input`, `cc_scheduled_run`, `cc_expect_cached`, and `cc_sidecar`:
 
-The extension omits optional fields whose state it does not track. The current executable is ahead-of-time compiled, so this audit does not establish the new fields' trigger conditions, validation, or complete order. The mock endpoint was not first-party Anthropic, and the audit does not cover native CCH replacement or live subscription billing.
+- `cc_scheduled_run=true` is confirmed in 2.1.356. `CLAUDE_CODE_HOST_SCHEDULED_RUN=1` appends it after the turn-position fields for a host-scheduled run.
+- `cc_exact_input=true` appeared in an independent 2.1.354 main-loop capture but was absent from the current SDK print capture. Its condition and meaning remain unconfirmed.
+- `cc_expect_cached` and `cc_sidecar` have dynamic values. Neither was observed in the available captures, so their values and triggers remain unknown.
+
+The extension omits all four fields. Normal pi turns are not host-scheduled runs, and the other fields lack enough evidence to implement safely. See [Billing Header Request-State Strategy](BILLING_HEADER_STATE_STRATEGY.md#new-conditional-fields) for the captured headers, source links, and audit limits.
+
+The current executable is ahead-of-time compiled, so the complete builder was not recovered. A local TLS capture exercised the first-party SDK path and confirmed non-zero native CCH replacement, but not the CCH algorithm. The audit does not cover live subscription billing or interactive, cache-specific, and sidecar request flows.
 
 ## Observed Claude Code 2.1.280 fields
 

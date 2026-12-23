@@ -18,9 +18,26 @@ x-anthropic-billing-header: cc_version=2.1.356.070; cc_entrypoint=sdk-cli;
 
 The captured suffix independently confirms salt `59cf53e54c78`, sample positions `4`, `7`, and `20`, SHA-256, and the three-character suffix for `What day is it?`. The confirmed algorithm produces `66d` for `Hello` and `17b` for `Second message`. The captured print-mode request uses `sdk-cli`; the extension continues to use `cli` for normal interactive turns.
 
-The binary's string constants retain the previously audited fields, including `cc_prev_req`, `cc_prompt_id`, `cc_turn_origin`, workload, subagent, current-position, gateway, project, pre-compaction, and dispatcher attribution. New constants include `cc_exact_input`, `cc_scheduled_run`, `cc_expect_cached`, and `cc_sidecar`. Their trigger conditions, validation, and complete order are not established by the string table. The extension omits these optional fields because it does not track the corresponding state.
+The binary's string constants retain the previously audited fields, including `cc_prev_req`, `cc_prompt_id`, `cc_turn_origin`, workload, subagent, current-position, gateway, project, pre-compaction, and dispatcher attribution. New constants include `cc_exact_input`, `cc_scheduled_run`, `cc_expect_cached`, and `cc_sidecar`. The string table alone does not establish their trigger conditions, validation, or complete order.
 
-The mock endpoint used a custom local base URL, so the capture does not validate first-party `cch` or request-attribution behavior. Only the current executable was available. This audit does not verify native CCH replacement, first-party network bytes, server-side field requirements, or live subscription billing.
+A follow-up capture used a local TLS-intercepting proxy and dummy credentials to exercise the first-party SDK path without sending requests to Anthropic. The baseline request had this shape, with a non-zero five-character hexadecimal CCH value:
+
+```text
+x-anthropic-billing-header: cc_version=2.1.356.070; cc_entrypoint=sdk-cli; cch={five-hex-digits}; cc_prompt_id={uuid}; cc_turn_origin=sdk; cc_prompt_index=0; cc_turn_index=1;
+```
+
+This capture confirms native CCH replacement on the captured path, but does not reveal the CCH algorithm.
+
+### New conditional fields
+
+- `cc_scheduled_run=true` marks a host-scheduled run. Setting `CLAUDE_CODE_HOST_SCHEDULED_RUN=1` in the captured SDK process appended the field after `cc_turn_index=1`; it was absent from the otherwise equivalent baseline request. The [official Agent SDK changelog](https://github.com/anthropics/claude-agent-sdk-typescript/blob/main/CHANGELOG.md#L694-L697) confirms that this environment variable gates declared scheduled-task fires. This field is distinct from the older `cc_workload=cron` tag and does not describe normal interactive prompts.
+- `cc_exact_input=true` is a fixed boolean marker in the string table. An independent [Claude Code 2.1.354 main-loop capture](https://github.com/aeroxy/claude-proxy/blob/master/wiki/claude-oauth.md#L176-L206) places it after `cc_prompt_index` and `cc_turn_index`. The current 2.1.356 SDK print captures omit it, so it is not universal across request classes. Neither capture establishes whether its name refers to prompt bytes, caching, request provenance, or another condition. A current interactive main-loop capture is still needed before implementing it.
+- `cc_expect_cached` has a dynamic value in the string table rather than a fixed `true` marker. Neither 2.1.356 SDK capture emitted it. The independent [gproxy audit](https://github.com/LeenHawk/gproxy/blob/main/crates/gproxy-channel/src/channels/claudecode/hygiene.rs#L92-L105) reports that Claude Code 2.1.354 names the field but did not send it in its captures. Its values, triggers, semantics, and relationship to prompt caching remain unknown.
+- `cc_sidecar` also has a dynamic value and was absent from all inspected captures. The same gproxy audit did not observe it. General sidecar-related strings elsewhere in the executable do not establish which sidecar state, if any, feeds this field. It must not be treated as equivalent to `cc_is_subagent=true`.
+
+The extension omits all four fields. Normal pi turns are not host-scheduled runs, the `cc_exact_input` condition is unconfirmed, and no supported values or triggers are known for `cc_expect_cached` or `cc_sidecar`. No capture establishes that Anthropic requires these fields for billing or request acceptance.
+
+Only the current executable was available. The captures do not establish the CCH algorithm, server-side field requirements, live subscription billing, or behavior specific to interactive main-loop, cache-specific, or sidecar requests.
 
 ## Claude Code 2.1.322 audit
 
