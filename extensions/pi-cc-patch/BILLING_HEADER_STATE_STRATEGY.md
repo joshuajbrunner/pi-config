@@ -6,6 +6,22 @@ This document records behavior observed in the Claude Code 2.1.280 executable an
 
 When `PI_CC_PATCH_DEBUG=1` is set, the extension also logs Anthropic response headers so the actual header names and values exposed by pi can be verified. Diagnostic file logging is otherwise disabled.
 
+## Claude Code 2.1.356 audit
+
+Inspected executable: `/home/linuxbrew/.linuxbrew/Caskroom/claude-code@latest/2.1.356/claude`.
+
+The executable is ahead-of-time compiled and does not expose the deminified billing-header builder used by earlier audits. A local mock endpoint captured this print-mode request header:
+
+```text
+x-anthropic-billing-header: cc_version=2.1.356.070; cc_entrypoint=sdk-cli;
+```
+
+The captured suffix independently confirms salt `59cf53e54c78`, sample positions `4`, `7`, and `20`, SHA-256, and the three-character suffix for `What day is it?`. The confirmed algorithm produces `66d` for `Hello` and `17b` for `Second message`. The captured print-mode request uses `sdk-cli`; the extension continues to use `cli` for normal interactive turns.
+
+The binary's string constants retain the previously audited fields, including `cc_prev_req`, `cc_prompt_id`, `cc_turn_origin`, workload, subagent, current-position, gateway, project, pre-compaction, and dispatcher attribution. New constants include `cc_exact_input`, `cc_scheduled_run`, `cc_expect_cached`, and `cc_sidecar`. Their trigger conditions, validation, and complete order are not established by the string table. The extension omits these optional fields because it does not track the corresponding state.
+
+The mock endpoint used a custom local base URL, so the capture does not validate first-party `cch` or request-attribution behavior. Only the current executable was available. This audit does not verify native CCH replacement, first-party network bytes, server-side field requirements, or live subscription billing.
+
 ## Claude Code 2.1.322 audit
 
 Inspected executable: `/home/linuxbrew/.linuxbrew/Caskroom/claude-code@latest/2.1.322/claude`.
